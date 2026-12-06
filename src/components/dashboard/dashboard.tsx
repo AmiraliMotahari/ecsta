@@ -21,6 +21,7 @@ import { ExportButtons } from "@/components/export/export-buttons";
 import { FilterBar } from "@/components/filters/filter-bar";
 import { ProcessingStatus } from "@/components/dashboard/processing-status";
 import { ResultsTable } from "@/components/results/results-table";
+import { ShopCrossShopping } from "@/components/shop-analysis/shop-cross-shopping";
 import { StatCards } from "@/components/statistics/stat-cards";
 import { MappingDialog } from "@/components/upload/mapping-dialog";
 import { UploadZone } from "@/components/upload/upload-zone";
@@ -188,6 +189,15 @@ export function Dashboard() {
               />
             </CardContent>
           </Card>
+
+          <ShopCrossShopping
+            pairs={pairs}
+            shops={result.shops}
+            customerIndex={customerIndex}
+            onOpenCustomer={(card) => setDetailCard(card)}
+            sourceFileName={result.fileName}
+            sourceSheetName={result.sheetName}
+          />
 
           <CustomerDetailDialog
             detail={detail}

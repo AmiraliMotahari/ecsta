@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -10,31 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { NumericSortKey, SortState } from "@/lib/excel/sorting";
 import type { CustomerShopRecord } from "@/lib/excel/types";
 import { PAGE_SIZES } from "@/hooks/use-analysis-filters";
+import { SortableHead } from "@/components/results/sortable-head";
 
 const nf = new Intl.NumberFormat("en-US");
-
-function SortableHead(props: {
-  label: string;
-  sortKey: NumericSortKey;
-  sort: SortState | null;
-  onToggle: (k: NumericSortKey) => void;
-  numeric?: boolean;
-}) {
-  const active = props.sort?.key === props.sortKey;
-  return (
-    <TableHead className={props.numeric ? "text-right" : undefined}>
-      <button
-        type="button"
-        className={`inline-flex items-center gap-1 hover:text-foreground ${active ? "text-foreground" : ""}`}
-        onClick={() => props.onToggle(props.sortKey)}
-        aria-label={`Sort by ${props.label}`}
-      >
-        {props.label}
-        {active ? (props.sort?.direction === "asc" ? <ArrowUpIcon className="size-3" /> : <ArrowDownIcon className="size-3" />) : null}
-      </button>
-    </TableHead>
-  );
-}
 
 export function ResultsTable(props: {
   items: CustomerShopRecord[];
@@ -59,9 +37,9 @@ export function ResultsTable(props: {
             <TableRow>
               <TableHead>Card Number</TableHead>
               <TableHead>Shop Name</TableHead>
-              <SortableHead label="Shop Frequency" sortKey="shopFrequency" sort={sort} onToggle={props.onToggleSort} numeric />
-              <SortableHead label="Total Card Frequency" sortKey="totalCardFrequency" sort={sort} onToggle={props.onToggleSort} numeric />
-              <SortableHead label="Number of Shops" sortKey="numberOfShops" sort={sort} onToggle={props.onToggleSort} numeric />
+              <SortableHead label="Shop Frequency" sortKey="shopFrequency" sort={sort} onToggle={(k) => props.onToggleSort(k as NumericSortKey)} numeric />
+              <SortableHead label="Total Card Frequency" sortKey="totalCardFrequency" sort={sort} onToggle={(k) => props.onToggleSort(k as NumericSortKey)} numeric />
+              <SortableHead label="Number of Shops" sortKey="numberOfShops" sort={sort} onToggle={(k) => props.onToggleSort(k as NumericSortKey)} numeric />
             </TableRow>
           </TableHeader>
           <TableBody>

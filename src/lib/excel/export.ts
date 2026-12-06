@@ -18,7 +18,7 @@ export const RESULT_HEADERS = [
 
 const MAX_DATA_ROWS_PER_SHEET = XLSX_MAX_ROWS_PER_SHEET - 1; // header row
 
-type Cell = string | number;
+export type Cell = string | number;
 
 /** Neutralize formula-leading characters in untrusted text cells.
  * Every emitted cell is explicitly `t:"s"` with no `<f>`, so nothing can
@@ -42,7 +42,7 @@ function numberCell(value: number): XLSX.CellObject {
   return { t: "n", v: value, z: "0" };
 }
 
-function makeSheet(rows: Cell[][], widths: number[], textColumns: number[]): XLSX.WorkSheet {
+export function makeSheet(rows: Cell[][], widths: number[], textColumns: number[]): XLSX.WorkSheet {
   // Build cells explicitly so card IDs stay text and no formulas are emitted.
   const ws: XLSX.WorkSheet = {};
   let maxCol = 0;

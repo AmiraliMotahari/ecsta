@@ -109,7 +109,7 @@ const ActiveFiltersSchema = z.object({
   minTransactions: z.number().int().positive().optional(),
 });
 
-export const ExportRequestSchema = z.object({
+const ExportPairsRequestSchema = z.object({
   type: z.literal("export"),
   requestId: z.string(),
   pairs: z.array(CustomerShopRecordSchema),
@@ -121,7 +121,58 @@ export const ExportRequestSchema = z.object({
   fileName: z.string(),
 });
 
+const nonNegativeInt = z.number().int().nonnegative();
+
+const OtherShopSchema = z.object({
+  shopKey: z.string(),
+  shopName: z.string(),
+  shopFrequency: nonNegativeInt,
+});
+
+const ShopCustomerEntrySchema = z.object({
+  cardNumber: z.string(),
+  displayCardNumber: z.string(),
+  shopFrequency: nonNegativeInt,
+  totalCardFrequency: nonNegativeInt,
+  numberOfShops: nonNegativeInt,
+  otherShops: z.array(OtherShopSchema),
+  otherShopCount: nonNegativeInt,
+});
+
+const OtherShopSummarySchema = z.object({
+  shopKey: z.string(),
+  shopName: z.string(),
+  customerCount: nonNegativeInt,
+  totalShopFrequency: nonNegativeInt,
+  shareOfAnalyzedCustomers: z.number().nonnegative(),
+});
+
+export const ExportShopAnalysisRequestSchema = z.object({
+  type: z.literal("export-shop-analysis"),
+  requestId: z.string(),
+  shopKey: z.string(),
+  shopName: z.string(),
+  totalShopTransactions: nonNegativeInt,
+  uniqueCustomers: nonNegativeInt,
+  analyzedCustomerCount: nonNegativeInt,
+  customersWithNoOtherShops: nonNegativeInt,
+  metric: z.enum(["shopFrequency", "totalCardFrequency"]),
+  limit: z.union([nonNegativeInt, z.literal("all")]),
+  customers: z.array(ShopCustomerEntrySchema),
+  otherShops: z.array(OtherShopSummarySchema),
+  sourceFileName: z.string().optional(),
+  sourceSheetName: z.string().optional(),
+  fileName: z.string(),
+});
+
+export const ExportRequestSchema = z.discriminatedUnion("type", [
+  ExportPairsRequestSchema,
+  ExportShopAnalysisRequestSchema,
+]);
+
 export type ExportRequest = z.infer<typeof ExportRequestSchema>;
+export type ExportPairsRequest = z.infer<typeof ExportPairsRequestSchema>;
+export type ExportShopAnalysisRequest = z.infer<typeof ExportShopAnalysisRequestSchema>;
 
 export const ExportResponseSchema = z.discriminatedUnion("type", [
   z.object({

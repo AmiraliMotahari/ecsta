@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { CustomerRankingMetric, OtherShopSummary, ShopCustomerEntry, ShopCustomerLimit } from "@/lib/excel/shop-analysis";
 import type { ActiveFilters, AnalysisStats, CustomerShopRecord, ExportType } from "@/lib/excel/types";
-import type { ExportResponse } from "@/schemas/worker-messages";
+import type { ExportRequest, ExportResponse } from "@/schemas/worker-messages";
 import { ExportResponseSchema } from "@/schemas/worker-messages";
 
 export interface ExportState {
@@ -17,6 +18,22 @@ export interface ExportParams {
   stats: AnalysisStats;
   exportType: ExportType;
   activeFilters?: ActiveFilters;
+  sourceFileName?: string;
+  sourceSheetName?: string;
+  fileName: string;
+}
+
+export interface ShopAnalysisExportParams {
+  shopKey: string;
+  shopName: string;
+  totalShopTransactions: number;
+  uniqueCustomers: number;
+  analyzedCustomerCount: number;
+  customersWithNoOtherShops: number;
+  metric: CustomerRankingMetric;
+  limit: ShopCustomerLimit;
+  customers: ShopCustomerEntry[];
+  otherShops: OtherShopSummary[];
   sourceFileName?: string;
   sourceSheetName?: string;
   fileName: string;
@@ -54,15 +71,14 @@ export function useExport() {
     [],
   );
 
-  const runExport = useCallback((params: ExportParams) => {
+  const dispatch = useCallback((message: ExportRequest) => {
     // terminate any obsolete export worker
     workerRef.current?.terminate();
     workerRef.current = null;
 
     const worker = new Worker(new URL("../workers/export-worker.ts", import.meta.url), { type: "module" });
     workerRef.current = worker;
-    counter.current += 1;
-    const requestId = `export-${counter.current}`;
+    const requestId = message.requestId;
     activeRef.current = requestId;
 
     setState({ exporting: true, phase: "exporting-excel", message: "Exporting Excel…", error: null });
@@ -94,10 +110,15 @@ export function useExport() {
       if (workerRef.current === worker) workerRef.current = null;
     };
 
-    worker.postMessage({
+    worker.postMessage(message); // cloned; main-thread copy retained
+  }, []);
+
+  const runExport = useCallback((params: ExportParams) => {
+    counter.current += 1;
+    dispatch({
       type: "export",
-      requestId,
-      pairs: params.pairs, // cloned; main-thread copy retained
+      requestId: `export-${counter.current}`,
+      pairs: params.pairs,
       stats: params.stats,
       exportType: params.exportType,
       ...(params.activeFilters ? { activeFilters: params.activeFilters } : {}),
@@ -105,7 +126,28 @@ export function useExport() {
       ...(params.sourceSheetName ? { sourceSheetName: params.sourceSheetName } : {}),
       fileName: params.fileName,
     });
-  }, []);
+  }, [dispatch]);
 
-  return { exportState: state, runExport };
+  const runShopAnalysisExport = useCallback((params: ShopAnalysisExportParams) => {
+    counter.current += 1;
+    dispatch({
+      type: "export-shop-analysis",
+      requestId: `export-${counter.current}`,
+      shopKey: params.shopKey,
+      shopName: params.shopName,
+      totalShopTransactions: params.totalShopTransactions,
+      uniqueCustomers: params.uniqueCustomers,
+      analyzedCustomerCount: params.analyzedCustomerCount,
+      customersWithNoOtherShops: params.customersWithNoOtherShops,
+      metric: params.metric,
+      limit: params.limit,
+      customers: params.customers,
+      otherShops: params.otherShops,
+      ...(params.sourceFileName ? { sourceFileName: params.sourceFileName } : {}),
+      ...(params.sourceSheetName ? { sourceSheetName: params.sourceSheetName } : {}),
+      fileName: params.fileName,
+    });
+  }, [dispatch]);
+
+  return { exportState: state, runExport, runShopAnalysisExport };
 }

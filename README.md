@@ -14,6 +14,7 @@ Next.js App Router · React · TypeScript strict · Tailwind v4 · shadcn/ui (ba
 - **Filters:** searchable multi-select shops (OR) + partial card search on normalized id (AND); clear-all; filtered info (matching combinations, matching unique customers, active shop filters, card-search active); global totals unchanged.
 - **Table:** one row per unique card–shop; sort every numeric column; default totalCardFrequency desc + shopFrequency desc + stable; pagination; loading/empty; frequency highlighting; hover; responsive.
 - **Customer detail:** card, total, unique shops, all shops + frequencies from full dataset regardless of filters.
+- **Shop cross-shopping:** pick ONE shop; rank its most frequent customers (by frequency at the shop or total transactions; top 10/25/50/100/all); see what OTHER shops those customers buy from — aggregated table (customers count, total transactions, share) + per-customer breakdown (opens customer detail); customers with no other shops included and marked; full dataset, unaffected by active filters. **Column sorting** on numeric columns of both tables (click: desc → asc → default; stable ties; presentational only — top-N membership unaffected; sort resets on shop/ranking/top-N change); **exported `.xlsx` follows current on-screen order**. **Export cross-shopping** `.xlsx`: sheets `Shop Customers`, `Other Shops`, `Customer Other Shops` (flattened per-customer), `Summary`; current on-screen order; card IDs text; Persian preserved; no executable formulas; no silent truncation (continuation sheets); generated in export worker; bytes transferred; main-thread download; object URLs revoked.
 - **Export `.xlsx`:** *Export filtered* + *Export all*; sheets `Customer-Shop Results` (Card Number, Shop Name, Shop Frequency, Total Card Frequency, Number of Shops) + `Summary` (full-dataset stats, exported count, timestamp, export type, active filters); card IDs text; leading zeros; Persian preserved; readable widths; stable order; **no executable formulas** (explicit string cells + formula-leading guard); no silent truncation (XLSX 1,048,576-row/sheet limit → continuation sheets); output row counts validated; progress; graceful errors; sensible filenames; object URLs revoked. Export generated in a separate worker; **bytes transferred back; download triggered on main thread.**
 - **Dark/light theme**, responsive, accessible. In-memory only; no localStorage/sessionStorage/IndexedDB/cookies. Reset (with confirmation) clears workbook + derived data + terminates workers.
 
@@ -21,12 +22,12 @@ Next.js App Router · React · TypeScript strict · Tailwind v4 · shadcn/ui (ba
 
 ```
 src/lib/excel/   framework-independent: normalization, header-detection, column-mapping,
-                 workbook-reader (SheetJS), aggregation, filtering, sorting, customers, export, limits, types
+                 workbook-reader (SheetJS), aggregation, filtering, sorting, customers, shop-analysis, shop-analysis-export, export, limits, types
 src/workers/     excel-worker.ts (module worker: parse+normalize+aggregate off main thread),
                  export-worker.ts (workbook bytes off main thread)
 src/schemas/     Zod: mapping.schema, workbook.schema, worker-messages (typed, validated worker protocol)
 src/hooks/       use-excel-analysis, use-analysis-filters, use-export, use-theme
-src/components/  upload / statistics / filters / results / customer-details / export / dashboard / theme
+src/components/  upload / statistics / filters / results / customer-details / shop-analysis / export / dashboard / theme
 src/app/         App Router shell (server component) + client Dashboard
 ```
 

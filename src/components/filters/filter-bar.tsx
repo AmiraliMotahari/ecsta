@@ -16,6 +16,8 @@ export function FilterBar(props: {
   onToggleShop: (key: string) => void;
   onClearShops: () => void;
   onCardQueryChange: (q: string) => void;
+  minTransactions: number;
+  onMinTransactionsChange: (n: number) => void;
   onClearAll: () => void;
   matchingCombinations: number;
   matchingUniqueCustomers: number;
@@ -53,6 +55,25 @@ export function FilterBar(props: {
             )}
           </div>
           <p className="text-xs text-muted-foreground">Partial match on normalized card ID · combines with shop filter</p>
+        </div>
+
+        <div className="flex w-full flex-col gap-1.5 sm:w-44 sm:flex-none">
+          <label className="text-sm font-medium" htmlFor="min-transactions">Min transactions</label>
+          <Input
+            id="min-transactions"
+            type="number"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            dir="ltr"
+            value={props.minTransactions}
+            onChange={(e) => {
+              const n = e.target.valueAsNumber;
+              props.onMinTransactionsChange(Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1);
+            }}
+            autoComplete="off"
+          />
+          <p className="text-xs text-muted-foreground">Customer total on full dataset · applied before other filters</p>
         </div>
 
         <div className="flex flex-1 flex-col gap-1.5">
@@ -101,7 +122,7 @@ export function FilterBar(props: {
           )}
         </div>
 
-        <Button variant="outline" onClick={props.onClearAll} disabled={props.shopKeys.length === 0 && props.cardQuery === ""}>
+        <Button variant="outline" onClick={props.onClearAll} disabled={props.shopKeys.length === 0 && props.cardQuery === "" && props.minTransactions <= 1}>
           Clear all filters
         </Button>
       </div>

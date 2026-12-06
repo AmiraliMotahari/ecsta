@@ -106,6 +106,7 @@ const ActiveFiltersSchema = z.object({
   shopNames: z.array(z.string()),
   cardQuery: z.string(),
   normalizedCardQuery: z.string(),
+  minTransactions: z.number().int().positive().optional(),
 });
 
 export const ExportRequestSchema = z.object({

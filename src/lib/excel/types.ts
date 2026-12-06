@@ -123,6 +123,8 @@ export interface ActiveFilters {
   cardQuery: string;
   /** Normalized card search string actually applied. */
   normalizedCardQuery: string;
+  /** Minimum total transactions per customer applied; default 1. */
+  minTransactions?: number;
 }
 
 export interface CustomerDetail {

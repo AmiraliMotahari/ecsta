@@ -137,6 +137,7 @@ export function buildExportWorkbook(input: ExportInput): XLSX.WorkBook {
     push("Active shop filters", f.shopKeys.length === 0 ? "None" : f.shopNames.map(safeTextCell).join("; "));
     push("Active card search", f.cardQuery.trim() === "" ? "None" : safeTextCell(f.cardQuery));
     push("Active normalized card search", f.normalizedCardQuery === "" ? "None" : safeTextCell(f.normalizedCardQuery));
+    push("Active min transactions per customer", f.minTransactions ?? 1);
   } else {
     push("Active filters", "None");
   }

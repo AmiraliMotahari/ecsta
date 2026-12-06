@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { filterPairs, summarizeFiltered, EMPTY_FILTERS, type FilterState, type FilteredInfo } from "@/lib/excel/filtering";
+import { filterPairs, summarizeFiltered, normalizeMinTransactions, EMPTY_FILTERS, type FilterState, type FilteredInfo } from "@/lib/excel/filtering";
 import { sortPairs, DEFAULT_SORT, type SortState } from "@/lib/excel/sorting";
 import type { CustomerShopRecord } from "@/lib/excel/types";
 
@@ -10,11 +10,12 @@ export const PAGE_SIZES = [25, 50, 100] as const;
 export function useAnalysisFilters(pairs: readonly CustomerShopRecord[]) {
   const [shopKeys, setShopKeys] = useState<string[]>([]);
   const [cardQuery, setCardQuery] = useState("");
+  const [minTransactions, setMinTransactionsState] = useState(1);
   const [sort, setSort] = useState<SortState | null>(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(PAGE_SIZES[0]);
 
-  const filters: FilterState = useMemo(() => ({ shopKeys, cardQuery }), [shopKeys, cardQuery]);
+  const filters: FilterState = useMemo(() => ({ shopKeys, cardQuery, minTransactions }), [shopKeys, cardQuery, minTransactions]);
 
   const filtered = useMemo(() => filterPairs(pairs, filters), [pairs, filters]);
   const sorted = useMemo(() => sortPairs(filtered, sort), [filtered, sort]);
@@ -54,9 +55,18 @@ export function useAnalysisFilters(pairs: readonly CustomerShopRecord[]) {
     [resetPage],
   );
 
+  const setMinTransactions = useCallback(
+    (n: number) => {
+      setMinTransactionsState(normalizeMinTransactions(n));
+      resetPage();
+    },
+    [resetPage],
+  );
+
   const clearAllFilters = useCallback(() => {
     setShopKeys([]);
     setCardQuery("");
+    setMinTransactionsState(1);
     resetPage();
   }, [resetPage]);
 
@@ -79,6 +89,7 @@ export function useAnalysisFilters(pairs: readonly CustomerShopRecord[]) {
     info,
     shopKeys,
     cardQuery,
+    minTransactions,
     sort,
     page: safePage,
     pageSize,
@@ -88,11 +99,12 @@ export function useAnalysisFilters(pairs: readonly CustomerShopRecord[]) {
     toggleShop,
     setShopKeys: setShopKeysAndReset,
     setCardQuery: setCardQueryAndReset,
+    setMinTransactions,
     clearAllFilters,
     toggleSort,
     setPage,
     setPageSize: useCallback((n: number) => { setPageSize(n); resetPage(); }, [resetPage]),
-    resetFilters: useCallback(() => { setShopKeys([]); setCardQuery(""); setSort(DEFAULT_SORT); setPage(1); }, []),
+    resetFilters: useCallback(() => { setShopKeys([]); setCardQuery(""); setMinTransactionsState(1); setSort(DEFAULT_SORT); setPage(1); }, []),
     emptyFilters: EMPTY_FILTERS,
   };
 }

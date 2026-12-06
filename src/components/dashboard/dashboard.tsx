@@ -152,6 +152,8 @@ export function Dashboard() {
                 onToggleShop={filters.toggleShop}
                 onClearShops={() => filters.setShopKeys([])}
                 onCardQueryChange={filters.setCardQuery}
+                minTransactions={filters.minTransactions}
+                onMinTransactionsChange={filters.setMinTransactions}
                 onClearAll={filters.clearAllFilters}
                 matchingCombinations={filters.info.matchingCombinations}
                 matchingUniqueCustomers={filters.info.matchingUniqueCustomers}
